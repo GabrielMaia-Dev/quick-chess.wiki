@@ -73,3 +73,75 @@ O Hub implementa apenas alguns metodos como por exemplo:
 
 ## Arquivos Estáticos
 Os arquivos estáticos são os arquivos servidos pro cliente, dessa forma o projeto pode ser publicado com apenas uma aplicação executavel contendo frontend e backend.
+
+
+# Aplicação
+A camada de aplicação é onde fica a logica core da aplicação, a logica dos jogos e de como o usuario interage com eles. O diagrama abaixo apresenta o relacionamento geral dos modelos.
+
+
+# Coordinator, Bridge e GameActions
+```mermaid
+classDiagram
+    class IGameCoordinator {
+        +IGameBridge? Get(User user)
+        +IGameBridge Assing(User user)
+        +Drop(User user)
+    }
+
+    class IGameBridgeFactory {
+        +IGameBridge Create()
+    }
+
+    class IGameBridge {
+        +Guid Id
+        +bool CanJoin
+        +bool IsEmpty
+        +object GetState();
+        +void Join(User user);
+        +void Remove(User user);
+    }
+
+    class GameAction~T~ {
+        <<abstract>>
+        +void Execute(User user, T target)
+    }
+
+    class User {
+        +Guid Id
+        +string Name
+    }
+    IGameCoordinator o-- "n" IGameBridge
+    IGameCoordinator o-- "1" IGameBridgeFactory
+    IGameBridge --> "n" User
+    
+    GameAction~T~ "Usa" ..> IGameBridge
+```
+
+## IGameCoordinator
+O IGameCoordinator é a interface que coordena os jogos e os usuarios. Atravez dela pode-se. (Implementado pelo sigleton `GameCoordinator`)
+- **Get(User user)**: Buscar o jogo que um usuario esta contido
+- **Assing(User user)**: Atribuir um jogo a um usuario (Criando se necessário)
+- **Drop(User user)**: Remover um usuario do jogo que estiver contido (Destruindo o jogo se necessário)
+
+## IGameBridgeFactory
+Factory que cria o brige dos jogos. (Implementado por `GameBridgeFactory`)
+- **Create()**: Cria um bridge para jogo.
+
+## IGameBridge
+interface que representa um jogo, pode ser implementada usando a clase abstrata `GameBridge`.
+
+- **Id**: Identificador do jogo.
+- **CanJoin**: Deve retornar se existe vaga para um jogador entrar no jogo
+- **IsEmpty**: Retorna verdadeiro se o jogo estiver vazio, se sim o game coordinator irá destri-lo
+- **GetState()**: Obtem um objeto que representa o estado do jogo, este objeto sera retornado para o cliente.
+- **Join(User user)**: Metodo invocado para adiciona um Usuario no jogo.
+- **Remove(User user)**: Metodo invocado para remover um usuario do jogo.
+
+## GameAction< T >
+GameAction representa a ação de um usuario dentro de um jogo, a instancia dessa classe precisa implementar o metodo **Execute** que rece como parametro o usuario que executou a ação (**User**) e em qual Bridge a ação acontece (**T**).
+
+Dessa forma para criar uma ação do usuario em um determinado jogo basta criar uma nova classe herdando de `GameAction<TipoDoBridge>`.
+
+- **Execute(User user, T target)**: Ação do User user no GameBridge target.
+
+Essa clase é serializada por `GameActionJsonConverter`
