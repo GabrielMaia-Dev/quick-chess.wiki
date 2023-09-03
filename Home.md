@@ -1,2 +1,2 @@
-* [Backend](../Backend)
-* [FrontEnd](../Frontend)
+* [Backend](./Backend)
+* [FrontEnd](./Frontend)
