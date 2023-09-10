@@ -24,7 +24,7 @@ graph LR
 ```
 
 ## Controllers
-Na aplicação existe apenas um controller que é o [Controller de Autenticação](), nela o cliente pode criar um usuario recebendo um token de autenticação (JWT). A partir desse ponto o cliente pode se conectar a um jogo (Hub).
+Na aplicação existe apenas um controller que é o `Controller de Autenticação`, nela o cliente pode criar um usuario recebendo um token de autenticação (JWT). A partir desse ponto o cliente pode se conectar a um jogo (Hub).
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +45,7 @@ sequenceDiagram
 ```
 
 ## Hubs
-Na aplicação tambem existe apenas um Hub que é o [Hub de Jogos]() ele é responsavel por fazer a comunicação com o usuario. Para o usuario se conectar com o hub primeiro este deve estar eutenticado (Possuir token JWT ao estabelecer conexão com o socket) sendo que a verificação desse token é feito atravez do [UserTokenMiddleware]().
+Na aplicação também existe apenas um Hub que é o `Hub de Jogos` ele é responsável por fazer a comunicação com o usuário. Para o usuário se conectar com o hub primeiro este deve estar autenticado (Possuir token JWT ao estabelecer conexão com o socket) sendo que a verificação desse token é feito através do `UserTokenMiddleware`.
 
 ```mermaid
 graph LR
@@ -56,20 +56,20 @@ graph LR
     M -- Request --> H
 ```
 
-O cliente tambem pode informar um QueryParameter para especificar qual tipo de jogo gostaria de se conectar, este parametro é usado pelo [IGameBridgeFactory]() para criar o GameBridge.
+O cliente tambem pode informar um QueryParameter para especificar qual tipo de jogo gostaria de se conectar, este parâmetro é usado pelo `IGameBridgeFactory` para criar o GameBridge.
 
 
-O Hub interage com o Jogo atravez de duas interfaces: [IGameCoordinator](), que Associa um jogador a um jogo ou busca o jogo de um determinado jogador e [IGameBridge]() que é um Bridge para um jogo. Ou seja o hub não conhece a implementaçao dos jogos que hospeda podendo escalar diversos tipos de jogos.
+O Hub interage com o Jogo através de duas interfaces: `IGameCoordinator`, que Associa um jogador a um jogo ou busca o jogo de um determinado jogador e `IGameBridge` que é um Bridge para um jogo. Ou seja o hub não conhece a implementação dos jogos que hospeda podendo escalar diversos tipos de jogos.
 
 O Hub implementa apenas alguns metodos como por exemplo:
 
-**Sincronizar**: Atualiza o estado do jogo para todos os cliente conectadors a ele (SignalR Group), esse metodo é invocado toda vez que um usuario executa uma ação que gera mudança de estado do jogo.
+**Sincronizar**: Atualiza o estado do jogo para todos os cliente conectados a ele (SignalR Group), esse método é invocado toda vez que um usuário executa uma ação que gera mudança de estado do jogo.
 
-**Ação (GameAction)**: Executa em um [IGameBridge]() uma ação.
+**Ação (GameAction)**: Executa em um `IGameBridge` uma ação.
 
 **Notificar**: Notifica para o cliente uma resposta, por exemplo um erro de comando.
 
-**Hooks Conectar/Desconectar**: Ao conectar ou desconectar o hub usa o [IGameCoordinator]() para adicionar ou remover um usuario de um jogo, criando ou destrindo o mesmo se necessário.
+**Hooks Conectar/Desconectar**: Ao conectar ou desconectar o hub usa o `IGameCoordinator` para adicionar ou remover um usuário de um jogo, criando ou destruindo o mesmo se necessário.
 
 ## Arquivos Estáticos
 Os arquivos estáticos são os arquivos servidos pro cliente, dessa forma o projeto pode ser publicado com apenas uma aplicação executavel contendo frontend e backend.
